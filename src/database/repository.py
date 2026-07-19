@@ -214,10 +214,16 @@ def get_chunks_by_jurisprudencia(
 
 
 # BUSCA VETORIAL
+
+def format_vector(vector: list[float]) -> str:
+    return "[" + ",".join(map(str, vector)) + "]"
+
 def search_similar_chunks(
     embedding: list[float],
     limit: int = 5
 ):
+
+    embedding = format_vector(embedding)
 
     conn = get_connection()
 
@@ -230,9 +236,9 @@ def search_similar_chunks(
                     id,
                     jurisprudencia_id,
                     texto,
-                    1 - (embedding <=> %s) AS similarity
+                    1 - (embedding <=> %s::vector) AS similarity
                 FROM chunks
-                ORDER BY embedding <=> %s
+                ORDER BY embedding <=> %s::vector
                 LIMIT %s;
                 """,
                 (
