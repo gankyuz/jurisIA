@@ -1,5 +1,6 @@
 from src.database.connection import get_connection
 from src.models.jurisprudencia import Jurisprudencia
+from src.models.chunk import Chunk
 
 def save_jurisprudencia(jurisprudencia: Jurisprudencia) -> int:
     conn = get_connection()
@@ -145,7 +146,48 @@ def delete_jurisprudencia(id: int) -> None:
     finally:
         conn.close()
 
-def get_all_jurisprudencias() -> list[Jurisprudencia]:
+#CHUNKS
+
+def save_chunk(chunk: Chunk) -> int:
+
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cursor:
+
+            cursor.execute(
+                """
+                INSERT INTO chunks (
+                    jurisprudencia_id,
+                    ordem,
+                    texto,
+                    embedding
+                )
+                VALUES (%s,%s,%s,%s)
+                RETURNING id;
+                """,
+                (
+                    chunk.jurisprudencia_id,
+                    chunk.ordem,
+                    chunk.texto,
+                    chunk.embeddings,
+                )
+            )
+
+            id_chunk = cursor.fetchone()[0]
+
+        conn.commit()
+
+        return id_chunk
+
+    finally:
+        conn.close()
+
+
+
+def get_chunks_by_jurisprudencia(
+    jurisprudencia_id: int
+):
 
     conn = get_connection()
 
@@ -155,58 +197,23 @@ def get_all_jurisprudencias() -> list[Jurisprudencia]:
             cursor.execute(
                 """
                 SELECT
-                    numero_processo,
-                    tribunal,
-                    orgao_julgador,
-                    relator,
-                    data_julgamento,
-                    ementa,
-                    texto,
-                    url
-                FROM jurisprudencias;
-                """
-            )
-
-            rows = cursor.fetchall()
-
-            return [
-                Jurisprudencia(
-                    numero_processo=row[0],
-                    tribunal=row[1],
-                    orgao_julgador=row[2],
-                    relator=row[3],
-                    data_julgamento=row[4],
-                    ementa=row[5],
-                    texto=row[6],
-                    url=row[7],
-                )
-                for row in rows
-            ]
-
-    finally:
-        conn.close()
-
-
-def delete_jurisprudencia(id: int) -> None:
-
-    conn = get_connection()
-
-    try:
-        with conn.cursor() as cursor:
-
-            cursor.execute(
-                """
-                DELETE FROM jurisprudencias
-                WHERE id = %s;
+                    id,
+                    ordem,
+                    texto
+                FROM chunks
+                WHERE jurisprudencia_id = %s
+                ORDER BY ordem;
                 """,
-                (id,)
+                (jurisprudencia_id,)
             )
 
-        conn.commit()
+            return cursor.fetchall()
 
     finally:
         conn.close()
 
+
+# BUSCA VETORIAL
 def search_similar_chunks(
     embedding: list[float],
     limit: int = 5

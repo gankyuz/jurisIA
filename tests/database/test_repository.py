@@ -5,9 +5,11 @@ from src.database.repository import (
     get_jurisprudencia_by_id,
     get_all_jurisprudencias,
     delete_jurisprudencia,
+    save_chunk
 )
 
 from src.models.jurisprudencia import Jurisprudencia
+from src.models.chunk import Chunk
 
 
 def create_test_jurisprudencia():
@@ -64,3 +66,18 @@ def test_delete_jurisprudencia():
     resultado = get_jurisprudencia_by_id(id_jurisprudencia)
 
     assert resultado is None
+
+def test_save_chunk():
+    jurisprudencia = create_test_jurisprudencia()
+
+    id_jurisprudencia = save_jurisprudencia(jurisprudencia)
+    chunk = Chunk(
+        jurisprudencia_id=id_jurisprudencia,
+        ordem=0,
+        texto="Trecho da decisão judicial.",
+        embeddings=None
+    )
+
+    id_chunk = save_chunk(chunk)
+
+    assert id_chunk is not None
