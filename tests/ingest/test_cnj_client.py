@@ -1,5 +1,5 @@
 import requests
-from src.ingest.cnj_client import CNJClient
+from src.clients.cnj_client import CNJClient
 
 def test_cnj_client_creation():
 
