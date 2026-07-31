@@ -1,7 +1,7 @@
 [project]
 name = "jurisia"
 version = "0.1.0"
-description = "Add your description here"
+description = "Chatbot RAG para pesquisa de jurisprudências do TJDFT com fontes verificáveis."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
