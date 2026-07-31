@@ -6,6 +6,7 @@ def create_schema():
 
     with conn.cursor() as cursor:
 
+        # pgvector adiciona o tipo VECTOR e os operadores de distância.
         cursor.execute("""
             CREATE EXTENSION IF NOT EXISTS vector;
         """)
@@ -21,8 +22,20 @@ def create_schema():
                 ementa TEXT,
                 texto TEXT,
                 url TEXT,
+                external_id TEXT UNIQUE,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+        """)
+
+        cursor.execute("""
+            ALTER TABLE jurisprudencias
+            ADD COLUMN IF NOT EXISTS external_id TEXT;
+        """)
+
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+                jurisprudencias_external_id_idx
+            ON jurisprudencias (external_id);
         """)
 
         cursor.execute("""

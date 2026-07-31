@@ -3,6 +3,7 @@ import requests
 
 class TJDFTClient:
     
+    # Endpoint público usado para pesquisar decisões no JurisDF.
     BASE_URL = "https://jurisdf.tjdft.jus.br/api/v1"
     
     def search(self, query: str, pagina: int = 0, tamanho: int = 10,) -> dict[str, Any]:
@@ -18,6 +19,5 @@ class TJDFTClient:
                                  timeout=30,)
         
         response.raise_for_status()
+        response.encoding = "utf-8"
         return response.json()
-    
-    

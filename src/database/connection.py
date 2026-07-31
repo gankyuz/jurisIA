@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 def get_connection() -> Connection:
 
     return pg.connect(
@@ -12,8 +13,9 @@ def get_connection() -> Connection:
         password=os.getenv("POSTGRES_PASSWORD"),
         host=os.getenv("POSTGRES_HOST"),
         port=os.getenv("POSTGRES_PORT"),
-        dbname=os.getenv("POSTGRES_DB")
+        dbname=os.getenv("POSTGRES_DB"),
     )
-        
+
+
 def close_connection(conn: Connection) -> None:
     conn.close()

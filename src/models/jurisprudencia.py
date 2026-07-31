@@ -12,3 +12,4 @@ class Jurisprudencia:
     ementa: str
     texto: str
     url: str
+    external_id: str = ""

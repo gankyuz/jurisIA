@@ -2,7 +2,7 @@ from src.database.connection import get_connection
 from src.models.jurisprudencia import Jurisprudencia
 from src.models.chunk import Chunk
 
-def save_jurisprudencia(jurisprudencia: Jurisprudencia) -> int:
+def save_jurisprudencia(jurisprudencia: Jurisprudencia) -> int | None:
     conn = get_connection()
 
     try:
@@ -17,9 +17,11 @@ def save_jurisprudencia(jurisprudencia: Jurisprudencia) -> int:
                     data_julgamento,
                     ementa,
                     texto,
-                    url
+                    url,
+                    external_id
                 )
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                ON CONFLICT (external_id) DO NOTHING
                 RETURNING id;
                 """,
                 (
@@ -31,10 +33,12 @@ def save_jurisprudencia(jurisprudencia: Jurisprudencia) -> int:
                     jurisprudencia.ementa,
                     jurisprudencia.texto,
                     jurisprudencia.url,
+                    jurisprudencia.external_id or None,
                 )
             )
 
-            id_jurisprudencia = cursor.fetchone()[0]
+            result = cursor.fetchone()
+            id_jurisprudencia = result[0] if result else None
 
         conn.commit()
 
@@ -184,6 +188,41 @@ def save_chunk(chunk: Chunk) -> int:
         conn.close()
 
 
+def save_chunks(chunks: list[Chunk]) -> None:
+    if not chunks:
+        return
+
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                """
+                INSERT INTO chunks (
+                    jurisprudencia_id,
+                    ordem,
+                    texto,
+                    embedding
+                )
+                VALUES (%s,%s,%s,%s);
+                """,
+                [
+                    (
+                        chunk.jurisprudencia_id,
+                        chunk.ordem,
+                        chunk.texto,
+                        chunk.embeddings,
+                    )
+                    for chunk in chunks
+                ],
+            )
+
+        conn.commit()
+
+    finally:
+        conn.close()
+
+
 
 def get_chunks_by_jurisprudencia(
     jurisprudencia_id: int
@@ -233,12 +272,30 @@ def search_similar_chunks(
             cursor.execute(
                 """
                 SELECT
-                    id,
-                    jurisprudencia_id,
-                    texto,
-                    1 - (embedding <=> %s::vector) AS similarity
-                FROM chunks
-                ORDER BY embedding <=> %s::vector
+                    melhores.id,
+                    melhores.jurisprudencia_id,
+                    melhores.texto,
+                    melhores.similarity,
+                    j.numero_processo,
+                    j.tribunal,
+                    j.orgao_julgador,
+                    j.relator,
+                    j.data_julgamento,
+                    j.url
+                FROM (
+                    SELECT DISTINCT ON (jurisprudencia_id)
+                        id,
+                        jurisprudencia_id,
+                        texto,
+                        1 - (embedding <=> %s::vector) AS similarity
+                    FROM chunks
+                    ORDER BY
+                        jurisprudencia_id,
+                        embedding <=> %s::vector
+                ) AS melhores
+                JOIN jurisprudencias AS j
+                    ON j.id = melhores.jurisprudencia_id
+                ORDER BY similarity DESC
                 LIMIT %s;
                 """,
                 (
@@ -249,6 +306,32 @@ def search_similar_chunks(
             )
 
             return cursor.fetchall()
+
+    finally:
+        conn.close()
+
+
+def set_external_id(
+    numero_processo: str,
+    external_id: str,
+) -> bool:
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE jurisprudencias
+                SET external_id = %s
+                WHERE numero_processo = %s
+                  AND external_id IS NULL;
+                """,
+                (external_id, numero_processo),
+            )
+            updated = cursor.rowcount > 0
+
+        conn.commit()
+        return updated
 
     finally:
         conn.close()

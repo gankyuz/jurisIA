@@ -1,5 +1,14 @@
+from dataclasses import dataclass
+
 from src.services.retriever import RetrieverService
 from src.services.generation import GenerationService
+
+
+@dataclass
+class ChatResponse:
+    answer: str
+    sources: list
+
 
 class ChatService:
     def __init__(
@@ -23,7 +32,14 @@ class ChatService:
         self,
         question: str
     ) -> str:
+        return self.ask_with_sources(question).answer
 
+    def ask_with_sources(
+        self,
+        question: str,
+    ) -> ChatResponse:
+
+        # RAG: primeiro recupera evidências, depois redige com essas evidências.
         contexts = self.retriever.retrieve(
             question
         )
@@ -33,4 +49,7 @@ class ChatService:
             contexts
         )
 
-        return answer
+        return ChatResponse(
+            answer=answer,
+            sources=contexts,
+        )

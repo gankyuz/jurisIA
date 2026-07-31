@@ -2,62 +2,56 @@ from src.llm.groq_client import GroqClient
 
 
 class GenerationService:
-
     def __init__(self, llm=None):
-
         self.llm = llm or GroqClient()
-
 
     def create_prompt(
         self,
         question: str,
-        contexts: list
+        contexts: list,
     ) -> str:
+        # Cada trecho recebe um identificador que o LLM pode citar na resposta.
+        formatted_contexts = []
 
-        context_text = "\n\n".join(
-            [
-                item[2]
-                for item in contexts
-            ]
-        )
+        for index, item in enumerate(contexts, start=1):
+            if hasattr(item, "texto"):
+                header = (
+                    f"Fonte {index}: processo {item.numero_processo}, "
+                    f"{item.tribunal}, {item.orgao_julgador}, "
+                    f"julgado em {item.data_julgamento:%d/%m/%Y}"
+                )
+                texto = item.texto
+            else:
+                header = f"Fonte {index}"
+                texto = item[2]
 
+            formatted_contexts.append(f"{header}\n{texto}")
+
+        context_text = "\n\n".join(formatted_contexts)
 
         return f"""
-            Você é um assistente jurídico educativo.
+Você é o JurisIA, um assistente de pesquisa jurisprudencial.
 
-            Sua função é explicar decisões judiciais
-            para pessoas sem formação em Direito.
+Responda em português claro, inclusive para pessoas sem formação jurídica.
+Use somente as fontes fornecidas abaixo.
+Não invente leis, fatos, processos ou entendimentos.
+Quando as fontes forem insuficientes, diga isso explicitamente.
+Não apresente a resposta como aconselhamento jurídico definitivo.
+Cite as fontes no texto usando [Fonte 1], [Fonte 2] e assim por diante.
 
-            Use apenas o contexto fornecido.
+FONTES
+{context_text}
 
-            Se a informação não estiver no contexto,
-            diga que não encontrou informação suficiente.
+PERGUNTA
+{question}
 
-            Não invente leis, artigos ou decisões.
-
-            Contexto:
-
-            {context_text}
-
-
-            Pergunta:
-
-            {question}
-
-
-            Explique de forma simples:
-        """
-
+RESPOSTA
+""".strip()
 
     def answer(
         self,
         question: str,
-        contexts: list
+        contexts: list,
     ) -> str:
-
-        prompt = self.create_prompt(
-            question,
-            contexts
-        )
-
+        prompt = self.create_prompt(question, contexts)
         return self.llm.generate(prompt)

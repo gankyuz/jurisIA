@@ -1,31 +1,22 @@
 from src.models.chunk import Chunk
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 class ChunkerService:
     def __init__(self, chunk_size: int = 1000, overlap: int = 200):
-        self.chunk_size = chunk_size
-        self.overlap = overlap
+        # Prioriza fronteiras naturais antes de recorrer ao corte por caractere.
+        self.splitter = RecursiveCharacterTextSplitter(
+            chunk_size=chunk_size,
+            chunk_overlap=overlap,
+            separators=["\n\n", "\n", ". ", " ", ""],
+        )
 
 
     def split_text(self, texto: str, jurisprudencia_id: int) -> list[Chunk]:
-        chunks = []
-        inicio = 0
-        ordem = 0
-
-        while inicio < len(texto):
-            fim = (inicio + self.chunk_size)
-
-            trecho = texto[inicio:fim]
-
-            chunk = Chunk(
+        return [
+            Chunk(
                 jurisprudencia_id=jurisprudencia_id,
                 ordem=ordem,
-                texto=trecho
+                texto=trecho,
             )
-
-            chunks.append(chunk)
-
-            ordem += 1
-
-            inicio += self.chunk_size - self.overlap
-
-        return chunks
+            for ordem, trecho in enumerate(self.splitter.split_text(texto))
+        ]

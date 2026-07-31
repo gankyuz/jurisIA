@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class TJDFTDocument:
     uuid: str
@@ -8,5 +9,17 @@ class TJDFTDocument:
     orgao: str
     ementa: str
     decisao: str
-    inteiro_teor_html: str
-    data_julgamento: str
+    data_julgamento: str = ""
+    
+    
+    @property
+    def texto(self) -> str:
+        return f"""
+            EMENTA
+
+            {self.ementa}
+
+            DECISÃO
+
+            {self.decisao}
+        """.strip()
