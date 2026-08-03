@@ -38,6 +38,22 @@ services:
             postgres:
                 condition: service_healthy
 
+    nginx:
+        image: nginx:1.27-alpine
+        container_name: jurisia-nginx
+        restart: unless-stopped
+        profiles: ["https"]
+        environment:
+            DOMAIN: ${DOMAIN:-localhost}
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - ./nginx/templates:/etc/nginx/templates:ro
+            - ./certs:/etc/nginx/certs:ro
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
+
 volumes:
     postgres_data:
     pgadmin_data:

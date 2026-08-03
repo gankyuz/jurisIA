@@ -65,6 +65,49 @@ uv run streamlit run app/app.py --server.port 8501
 Acesse [http://localhost:8501](http://localhost:8501). A primeira consulta pode
 demorar enquanto o modelo é carregado na memória.
 
+## HTTPS com Nginx
+
+O Nginx funciona como proxy reverso para o Streamlit e redireciona todo acesso
+HTTP para HTTPS. O serviço fica em um profile separado para que o ambiente
+normal continue iniciando mesmo quando ainda não houver certificados.
+
+1. Defina no `.env` o domínio que aponta para este servidor:
+
+```dotenv
+DOMAIN=app.exemplo.com
+```
+
+2. Coloque o certificado e a chave privada nestes caminhos (eles são ignorados
+pelo Git):
+
+```text
+certs/fullchain.pem
+certs/privkey.pem
+```
+
+Em produção, use os arquivos emitidos para o domínio por uma autoridade como
+Let's Encrypt. Para desenvolvimento local, podem ser usados certificados do
+`mkcert` para `localhost`, copiados para os nomes acima.
+
+3. Inicie o Streamlit aceitando conexões vindas do container do Nginx:
+
+```bash
+uv run streamlit run app/app.py --server.address 0.0.0.0 --server.port 8501
+```
+
+4. Em outro terminal, inicie o proxy HTTPS:
+
+```bash
+docker compose --profile https up -d nginx
+```
+
+A aplicação estará em `https://DOMINIO`. As portas 80 e 443 precisam estar
+liberadas no firewall. Para verificar a configuração carregada:
+
+```bash
+docker compose --profile https exec nginx nginx -t
+```
+
 ## pgAdmin
 
 O pgAdmin fica disponível em

@@ -46,5 +46,9 @@ data/backups/*.dump
 # Local Streamlit secrets
 .streamlit/secrets.toml
 
+# TLS certificates (keep private keys out of Git)
+certs/*
+!certs/.gitkeep
+
 # GitHub / tooling artifacts
 .github/*.tmp
