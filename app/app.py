@@ -15,7 +15,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 st.set_page_config(
-    page_title="JurisIA",
+    page_title="Juris.IA",
     page_icon="⚖️",
     layout="centered",
 )
@@ -50,9 +50,7 @@ def render_sources(sources: list) -> None:
         with st.container(border=True):
             title, action = st.columns([4, 1])
             with title:
-                st.markdown(
-                    f"**[{index}] Processo {source.numero_processo}**"
-                )
+                st.markdown(f"**[{index}] Processo {source.numero_processo}**")
                 st.caption(
                     f"{source.tribunal} · {source.orgao_julgador} · "
                     f"{source.data_julgamento:%d/%m/%Y}"
@@ -66,15 +64,14 @@ def render_sources(sources: list) -> None:
                 )
 
             st.caption(
-                f"Relator: {source.relator} · "
-                f"Relevância semântica: {similarity:.1f}%"
+                f"Relator: {source.relator} · Relevância semântica: {similarity:.1f}%"
             )
             with st.popover("Ver trecho utilizado"):
                 st.write(source.texto)
 
 
 def main() -> None:
-    st.title("JurisIA")
+    st.title("Juris.IA")
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
@@ -107,14 +104,14 @@ def main() -> None:
                 }
             )
         except Exception:
-            logger.exception("Falha ao processar consulta no JurisIA")
+            logger.exception("Falha ao processar consulta no Juris.IA")
             st.error(
                 "Não foi possível concluir a consulta. Tente novamente mais tarde "
-                #"e a configuração de GROQ_API_KEY."
+                # "e a configuração de GROQ_API_KEY."
             )
 
     st.caption(
-        "O JurisIA apoia pesquisas e não substitui a análise de um profissional."
+        "O Juris.IA apoia pesquisas e não substitui a análise de um profissional."
     )
 
 
