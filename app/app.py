@@ -72,6 +72,9 @@ def render_sources(sources: list) -> None:
 
 def main() -> None:
     st.title("Juris.IA")
+    st.write(
+        "Assistente inteligente de pesquisa jurisprudencial que encontra decisões relevantes e gera respostas fundamentadas em fontes jurídicas confiáveis."
+    )
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
