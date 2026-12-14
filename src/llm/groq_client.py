@@ -1,10 +1,14 @@
 from groq import Groq
 import os
 
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+
 
 class GroqClient:
 
     def __init__(self):
+
+        self.model = os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL
 
         self.client = Groq(
             api_key=os.getenv("GROQ_API_KEY")
@@ -17,7 +21,7 @@ class GroqClient:
     ) -> str:
 
         response = self.client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=self.model,
             messages=[
                 {
                     "role": "user",

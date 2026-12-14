@@ -29,7 +29,8 @@ cp .env.example .env
 ```
 
 Preencha no `.env` as variáveis do PostgreSQL, pgAdmin e `GROQ_API_KEY`. Não
-versione esse arquivo.
+versione esse arquivo. O modelo da Groq pode ser trocado em `GROQ_MODEL`
+(padrão: `openai/gpt-oss-120b`), sem alterar o código.
 
 2. Instale as dependências e inicie os containers:
 
@@ -112,6 +113,13 @@ docker compose --profile https exec nginx nginx -t
 
 O pgAdmin fica disponível em
 [http://localhost:5050](http://localhost:5050).
+
+O pgAdmin e o PostgreSQL (porta 5433) escutam apenas em `127.0.0.1`, para não
+ficarem expostos na internet. Em um servidor remoto, acesse-os por túnel SSH:
+
+```bash
+ssh -i CHAVE -L 5050:localhost:5050 -L 5433:localhost:5433 usuario@SERVIDOR
+```
 
 Ao registrar o servidor, use:
 
